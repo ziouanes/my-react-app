@@ -1,70 +1,87 @@
-# Getting Started with Create React App
+# My React App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React learning playground that combines a real-time multiplayer Tic-Tac-Toe game (React + Socket.IO) with a small jewelry shop demo featuring a product list, category filter and shopping cart.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Online Tic-Tac-Toe** (`src/appgame2.js`, the component rendered by default)
+  - Game state is shared through a Socket.IO server, so every connected browser sees the same board in real time
+  - Winner and draw detection, "Next player" indicator
+  - "Restart Game" button that resets the board for all players
+- **Local Tic-Tac-Toe** (`src/appgame.js`): the same game played on a single screen, without the server
+- **Jewelry shop demo** (`src/App.js`)
+  - Product list with a category filter (All, Necklaces, Bracelets, Earrings, Rings)
+  - Add to cart, with quantity tracking for repeated items
+  - Cart with per-item subtotals and a total price in MAD
+  - Banner, care-scale rating and a footer with a newsletter form
+- **Clock component** (`src/Horlog.js`) showing the current time
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- React 19 (Create React App, `react-scripts` 5.0.1)
+- Socket.IO client 4.8
+- Node.js server with Express 4 and Socket.IO 4.8
+- React Testing Library
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Project Structure
 
-### `npm test`
+```
+my-react-app/
+├── public/              # Static assets and index.html
+├── server/
+│   └── server.js        # Express + Socket.IO game server (port 3001)
+└── src/
+    ├── index.js         # Entry point (chooses which component to render)
+    ├── appgame2.js      # Multiplayer Tic-Tac-Toe
+    ├── appgame.js       # Local Tic-Tac-Toe
+    ├── App.js           # Jewelry shop demo
+    ├── Horlog.js        # Clock component
+    ├── components/      # Banner, Cart, Categories, ProductList, ProductItem, CareScale, Footer
+    └── styles/          # Component stylesheets
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Getting Started
 
-### `npm run build`
+### Prerequisites
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- Node.js and npm
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Run the game server
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+cd server
+npm install
+npm start
+```
 
-### `npm run eject`
+The server listens on port 3001.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Run the React app
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+In another terminal, from the project root:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+npm install
+npm start
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Open http://localhost:3000 in your browser. Open the page in two tabs or browsers to play against each other.
 
-## Learn More
+### Other scripts
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```bash
+npm test        # Run the test runner in watch mode
+npm run build   # Build the app for production into the build/ folder
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Usage
 
-### Code Splitting
+`src/index.js` decides which component is shown. By default it renders the multiplayer game (`Appgame2`). To show the jewelry shop or the local game instead, render `<App />` or `<Appgame />` in `src/index.js`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+The Socket.IO server exposes these events:
 
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+| Event    | Direction        | Description                                    |
+|----------|------------------|------------------------------------------------|
+| `update` | server to client | Sends the current board and the next player    |
+| `move`   | client to server | Sends the new board after a move               |
+| `reset`  | client to server | Resets the game for all connected players      |
